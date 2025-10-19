@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Environment & Pollution - Building a Cleaner Future</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-bg': '#0a0a0a',
+                        'dark-card': '#1a1a1a',
+                        'dark-border': '#2a2a2a',
+                        'teal-deep': '#0f4c4c',
+                        'teal-primary': '#1a6b6b',
+                        'green-accent': '#22c55e',
+                        'green-light': '#86efac',
+                        'blue-accent': '#3b82f6',
+                        'purple-accent': '#8b5cf6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #0a0a0a, #1a1a1a, #0f4c4c, #1a6b6b);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Floating particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(34, 197, 94, 0.3);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .hamburger:hover {
+            transform: scale(1.1);
+        }
+        
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: linear-gradient(45deg, #22c55e, #86efac);
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+        
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+        
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+        
+        .solution-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .solution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .solution-card:hover::before {
+            left: 100%;
+        }
+        
+        .solution-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(34, 197, 94, 0.3);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(45deg, #22c55e, #86efac);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .stat-counter {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #22c55e;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(34, 197, 94, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #22c55e, #86efac);
+            border-radius: 4px;
+            transition: width 2s ease-in-out;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-bg/80 backdrop-blur-md border-b border-dark-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-r from-green-accent to-green-light rounded-full flex items-center justify-center">
+                        <span class="text-dark-bg font-bold text-sm">🌱</span>
+                    </div>
+                    <span class="text-white font-bold text-xl">EcoFuture</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="nav-link text-gray-300 hover:text-green-accent">Home</a>
+                    <a href="#problems" class="nav-link text-gray-300 hover:text-green-accent">Problems</a>
+                    <a href="#solutions" class="nav-link text-gray-300 hover:text-green-accent">Solutions</a>
+                    <a href="#impact" class="nav-link text-gray-300 hover:text-green-accent">Impact</a>
+                    <a href="#action" class="nav-link text-gray-300 hover:text-green-accent">Take Action</a>
+                    <a href="#contact" class="nav-link text-gray-300 hover:text-green-accent">Contact</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <div class="hamburger" id="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden bg-dark-card/95 backdrop-blur-md border-t border-dark-border hidden" id="mobile-menu">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#home" class="block text-gray-300 hover:text-green-accent transition-colors">Home</a>
+                <a href="#problems" class="block text-gray-300 hover:text-green-accent transition-colors">Problems</a>
+                <a href="#solutions" class="block text-gray-300 hover:text-green-accent transition-colors">Solutions</a>
+                <a href="#impact" class="block text-gray-300 hover:text-green-accent transition-colors">Impact</a>
+                <a href="#action" class="block text-gray-300 hover:text-green-accent transition-colors">Take Action</a>
+                <a href="#contact" class="block text-gray-300 hover:text-green-accent transition-colors">Contact</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative">
+        <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 fade-in">
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6">
+                Building a 
+                <span class="bg-gradient-to-r from-green-accent to-green-light bg-clip-text text-transparent">
+                    Cleaner Future
+                </span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 leading-relaxed">
+                Join the global movement to combat pollution and protect our planet for future generations
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="scrollToSection('solutions')" class="bg-gradient-to-r from-green-accent to-green-light text-dark-bg px-6 py-3 sm:px-8 sm:py-4 rounded-full font-semibold text-base sm:text-lg hover:shadow-lg hover:shadow-green-accent/30 transition-all duration-300 transform hover:scale-105 w-full sm:w-auto">
+                    Explore Solutions
+                </button>
+                <button onclick="scrollToSection('problems')" class="border-2 border-green-accent text-green-accent px-6 py-3 sm:px-8 sm:py-4 rounded-full font-semibold text-base sm:text-lg hover:bg-green-accent hover:text-dark-bg transition-all duration-300 w-full sm:w-auto">
+                    Learn More
+                </button>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <div class="w-6 h-10 border-2 border-green-accent rounded-full flex justify-center">
+                <div class="w-1 h-3 bg-green-accent rounded-full mt-2 animate-pulse"></div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Environmental Problems Section -->
+    <section id="problems" class="py-20 relative mt-48">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                    The Challenge We Face
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Our planet is facing unprecedented environmental challenges that require immediate action
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Air Pollution -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-red-500 to-orange-500 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🏭</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Air Pollution</h3>
+                    <p class="text-gray-300 mb-4">
+                        Industrial emissions and vehicle exhaust contribute to 7 million premature deaths annually worldwide.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• PM2.5 particles cause respiratory diseases</li>
+                        <li>• 91% of world population breathes polluted air</li>
+                        <li>• $2.9 trillion annual economic cost</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Global Impact</span>
+                            <span class="text-red-400">Critical</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-red-500 to-orange-500" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Water Pollution -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">💧</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Water Pollution</h3>
+                    <p class="text-gray-300 mb-4">
+                        Over 2 billion people lack access to clean drinking water due to contamination and pollution.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 80% of wastewater flows back untreated</li>
+                        <li>• 1.2 million deaths annually from unsafe water</li>
+                        <li>• 40% of global population affected by scarcity</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Global Impact</span>
+                            <span class="text-orange-400">High</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-blue-500 to-cyan-500" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Plastic Waste -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">♻️</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Plastic Waste</h3>
+                    <p class="text-gray-300 mb-4">
+                        8 million tons of plastic waste enter our oceans every year, threatening marine ecosystems.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 1 million seabirds die from plastic annually</li>
+                        <li>• Only 9% of plastic ever produced recycled</li>
+                        <li>• 5 trillion plastic pieces in our oceans</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Global Impact</span>
+                            <span class="text-red-400">Critical</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-purple-500 to-pink-500" style="width: 90%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Climate Change -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-yellow-500 to-red-500 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🌡️</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Climate Change</h3>
+                    <p class="text-gray-300 mb-4">
+                        Global temperatures have risen 1.1°C since pre-industrial times, causing extreme weather events.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• CO₂ levels highest in 3 million years</li>
+                        <li>• Arctic ice declining 13% per decade</li>
+                        <li>• 250,000 additional deaths annually by 2030</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Global Impact</span>
+                            <span class="text-red-400">Critical</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-yellow-500 to-red-500" style="width: 95%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Deforestation -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-700 to-yellow-600 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🌳</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Deforestation</h3>
+                    <p class="text-gray-300 mb-4">
+                        10 million hectares of forest are lost annually, equivalent to 27 football fields every minute.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 80% of terrestrial biodiversity lost</li>
+                        <li>• 15% of global CO₂ emissions from deforestation</li>
+                        <li>• 1.6 billion people depend on forests</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Global Impact</span>
+                            <span class="text-red-400">Critical</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-green-700 to-yellow-600" style="width: 80%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Soil Degradation -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-amber-600 to-orange-700 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🌾</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Soil Degradation</h3>
+                    <p class="text-gray-300 mb-4">
+                        33% of arable land has been lost to erosion and pollution in the past 40 years.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 24 billion tons of soil lost annually</li>
+                        <li>• 95% of food comes from soil</li>
+                        <li>• $400 billion annual economic loss</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Global Impact</span>
+                            <span class="text-orange-400">High</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-amber-600 to-orange-700" style="width: 75%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Solutions Section -->
+    <section id="solutions" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                    Innovative Solutions
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Discover cutting-edge technologies and approaches that are making a real difference
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Renewable Energy -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-accent to-green-light rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">⚡</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Renewable Energy</h3>
+                    <p class="text-gray-300 mb-4">
+                        Solar, wind, and hydroelectric power are becoming more efficient and cost-effective than fossil fuels.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• Solar costs dropped 90% in last decade</li>
+                        <li>• 260 million jobs in renewable sector</li>
+                        <li>• 30% of global electricity from renewables</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Adoption Rate</span>
+                            <span class="text-green-400">Growing</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Smart Cities -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-accent to-purple-accent rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🏙️</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Smart Cities</h3>
+                    <p class="text-gray-300 mb-4">
+                        IoT sensors and AI optimize traffic flow, reduce energy consumption, and improve air quality monitoring.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 30% reduction in energy consumption</li>
+                        <li>• 20% decrease in traffic congestion</li>
+                        <li>• 1000+ smart cities worldwide by 2025</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Implementation</span>
+                            <span class="text-blue-400">Expanding</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-blue-accent to-purple-accent" style="width: 45%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Circular Economy -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-teal-primary to-green-accent rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🔄</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Circular Economy</h3>
+                    <p class="text-gray-300 mb-4">
+                        Redesigning products for reuse, repair, and recycling to eliminate waste and reduce resource consumption.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• $4.5 trillion economic benefits by 2030</li>
+                        <li>• 80% reduction in material consumption</li>
+                        <li>• 100+ companies committed globally</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Adoption</span>
+                            <span class="text-teal-400">Promising</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-teal-primary to-green-accent" style="width: 35%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Carbon Capture -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🌪️</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Carbon Capture</h3>
+                    <p class="text-gray-300 mb-4">
+                        Advanced technologies capture CO₂ from atmosphere and industrial processes for storage or reuse.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 40 million tons CO₂ captured annually</li>
+                        <li>• $1 billion invested in 2023</li>
+                        <li>• 200+ facilities planned worldwide</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Development</span>
+                            <span class="text-purple-400">Emerging</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-indigo-500 to-purple-600" style="width: 25%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Green Transportation -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🚗</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Green Transportation</h3>
+                    <p class="text-gray-300 mb-4">
+                        Electric vehicles, hydrogen fuel cells, and sustainable public transport reduce emissions.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 26 million EVs sold globally in 2023</li>
+                        <li>• 70% reduction in transport emissions</li>
+                        <li>• 1.8 million charging stations worldwide</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Adoption</span>
+                            <span class="text-emerald-400">Accelerating</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-emerald-500 to-teal-500" style="width: 55%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sustainable Agriculture -->
+                <div class="solution-card bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="w-16 h-16 bg-gradient-to-r from-lime-500 to-green-600 rounded-full flex items-center justify-center mb-6">
+                        <span class="text-2xl">🌱</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Sustainable Agriculture</h3>
+                    <p class="text-gray-300 mb-4">
+                        Precision farming, vertical agriculture, and organic practices increase yield while protecting environment.
+                    </p>
+                    <ul class="text-sm text-gray-400 mb-4 space-y-1">
+                        <li>• 40% increase in crop yields</li>
+                        <li>• 90% reduction in water usage</li>
+                        <li>• 75% less pesticide needed</li>
+                    </ul>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Implementation</span>
+                            <span class="text-lime-400">Growing</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill bg-gradient-to-r from-lime-500 to-green-600" style="width: 40%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Impact Statistics -->
+    <section id="impact" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                    Making Real Impact
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    See the measurable progress we're making together
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                <div class="text-center fade-in">
+                    <div class="stat-counter" data-target="2.5">0</div>
+                    <p class="text-gray-300 text-lg">Billion Tons CO₂ Reduced</p>
+                </div>
+                <div class="text-center fade-in">
+                    <div class="stat-counter" data-target="150">0</div>
+                    <p class="text-gray-300 text-lg">Million People Reached</p>
+                </div>
+                <div class="text-center fade-in">
+                    <div class="stat-counter" data-target="85">0</div>
+                    <p class="text-gray-300 text-lg">Countries Participating</p>
+                </div>
+                <div class="text-center fade-in">
+                    <div class="stat-counter" data-target="12">0</div>
+                    <p class="text-gray-300 text-lg">Billion Trees Planted</p>
+                </div>
+            </div>
+            
+            <!-- Environmental Data Graphs -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- AQI Graph -->
+                <div class="bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+                        <h3 class="text-2xl font-bold text-white mb-4 sm:mb-0">Air Quality Index (AQI)</h3>
+                        <select id="aqiCountrySelect" class="bg-dark-bg/50 border border-dark-border rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-accent">
+                            <option value="india">India</option>
+                            <option value="china">China</option>
+                            <option value="usa">United States</option>
+                            <option value="germany">Germany</option>
+                            <option value="japan">Japan</option>
+                            <option value="brazil">Brazil</option>
+                        </select>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="aqiChart" class="w-full h-full"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-400">
+                        <p>AQI Scale: 0-50 Good, 51-100 Moderate, 101-150 Unhealthy for Sensitive Groups, 151+ Unhealthy</p>
+                    </div>
+                </div>
+                
+                <!-- Water Contamination Graph -->
+                <div class="bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+                        <h3 class="text-2xl font-bold text-white mb-4 sm:mb-0">Water Contamination Level</h3>
+                        <select id="waterCountrySelect" class="bg-dark-bg/50 border border-dark-border rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-green-accent">
+                            <option value="india">India</option>
+                            <option value="china">China</option>
+                            <option value="usa">United States</option>
+                            <option value="germany">Germany</option>
+                            <option value="japan">Japan</option>
+                            <option value="brazil">Brazil</option>
+                        </select>
+                    </div>
+                    <div class="relative h-64">
+                        <canvas id="waterChart" class="w-full h-full"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-400">
+                        <p>Contamination Level: 0-25 Excellent, 26-50 Good, 51-75 Fair, 76-100 Poor</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Call to Action -->
+    <section id="action" class="py-20 relative">
+        <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 fade-in">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                Ready to Make a Difference?
+            </h2>
+            <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                Every action counts. Join millions of people worldwide who are taking steps to protect our environment.
+            </p>
+            
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-xl p-6">
+                    <div class="text-3xl mb-4">🌱</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Start Small</h3>
+                    <p class="text-gray-300 text-sm">Reduce, reuse, recycle in your daily life</p>
+                </div>
+                <div class="bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-xl p-6">
+                    <div class="text-3xl mb-4">🤝</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Join Communities</h3>
+                    <p class="text-gray-300 text-sm">Connect with local environmental groups</p>
+                </div>
+                <div class="bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-xl p-6">
+                    <div class="text-3xl mb-4">📢</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Spread Awareness</h3>
+                    <p class="text-gray-300 text-sm">Share knowledge and inspire others</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-gradient-to-r from-green-accent to-green-light text-dark-bg px-8 py-4 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-green-accent/30 transition-all duration-300 transform hover:scale-105">
+                    Get Started Today
+                </button>
+                <button class="border-2 border-green-accent text-green-accent px-8 py-4 rounded-full font-semibold text-lg hover:bg-green-accent hover:text-dark-bg transition-all duration-300">
+                    Download Resources
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                    Get In Touch
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Ready to join the environmental movement? Contact Team ILM Tech and let's work together for a sustainable future.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- Contact Information -->
+                <div class="fade-in">
+                    <div class="bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-white mb-8">Contact Information</h3>
+                        
+                        <div class="space-y-6">
+                            <!-- Phone Numbers -->
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-green-accent to-green-light rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span class="text-dark-bg text-xl">📞</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-semibold mb-2">Phone Numbers</h4>
+                                    <p class="text-gray-300">+91 7631296157</p>
+                                    <p class="text-gray-300">+91 6268385870</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-blue-accent to-purple-accent rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span class="text-white text-xl">✉️</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-semibold mb-2">Email</h4>
+                                    <p class="text-gray-300">teamilmtech@gmail.com</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Address -->
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-gradient-to-r from-teal-primary to-green-accent rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span class="text-white text-xl">📍</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-semibold mb-2">Address</h4>
+                                    <p class="text-gray-300">Jabalpur, Madhya Pradesh, India</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Social Media Links -->
+                        <div class="mt-8 pt-8 border-t border-dark-border">
+                            <h4 class="text-white font-semibold mb-4">Connect With Us</h4>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="https://www.linkedin.com/company/team-ilm-tech/" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2 rounded-full hover:shadow-lg hover:shadow-blue-600/30 transition-all duration-300 transform hover:scale-105">
+                                    <span>💼</span>
+                                    <span>LinkedIn</span>
+                                </a>
+                                <a href="https://chat.whatsapp.com/IJw256xuepP956JsufMY6g" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-full hover:shadow-lg hover:shadow-green-500/30 transition-all duration-300 transform hover:scale-105">
+                                    <span>💬</span>
+                                    <span>WhatsApp</span>
+                                </a>
+                                <a href="https://www.instagram.com/teamilmtech?igsh=dmo2dmtwMndoOXVw" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white px-4 py-2 rounded-full hover:shadow-lg hover:shadow-pink-500/30 transition-all duration-300 transform hover:scale-105">
+                                    <span>📸</span>
+                                    <span>Instagram</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Form -->
+                <div class="fade-in">
+                    <div class="bg-dark-card/60 backdrop-blur-md border border-dark-border rounded-2xl p-8">
+                        <h3 class="text-2xl font-bold text-white mb-8">Send Us a Message</h3>
+                        
+                        <form id="contactForm" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="firstName" class="block text-sm font-medium text-gray-300 mb-2">First Name</label>
+                                    <input type="text" id="firstName" name="firstName" required class="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-accent focus:border-transparent transition-all duration-300" placeholder="Your first name">
+                                </div>
+                                <div>
+                                    <label for="lastName" class="block text-sm font-medium text-gray-300 mb-2">Last Name</label>
+                                    <input type="text" id="lastName" name="lastName" required class="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-accent focus:border-transparent transition-all duration-300" placeholder="Your last name">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
+                                <input type="email" id="email" name="email" required class="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-accent focus:border-transparent transition-all duration-300" placeholder="your.email@example.com">
+                            </div>
+                            
+                            <div>
+                                <label for="subject" class="block text-sm font-medium text-gray-300 mb-2">Subject</label>
+                                <input type="text" id="subject" name="subject" required class="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-accent focus:border-transparent transition-all duration-300" placeholder="What's this about?">
+                            </div>
+                            
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-gray-300 mb-2">Message</label>
+                                <textarea id="message" name="message" rows="5" required class="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-accent focus:border-transparent transition-all duration-300 resize-none" placeholder="Tell us about your environmental project or how you'd like to get involved..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-gradient-to-r from-green-accent to-green-light text-dark-bg px-8 py-4 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-green-accent/30 transition-all duration-300 transform hover:scale-105">
+                                Send Message
+                            </button>
+                        </form>
+                        
+                        <div id="formMessage" class="mt-4 p-4 rounded-lg hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-dark-card/80 backdrop-blur-md border-t border-dark-border py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-r from-green-accent to-green-light rounded-full flex items-center justify-center">
+                            <span class="text-dark-bg font-bold text-sm">🌱</span>
+                        </div>
+                        <span class="text-white font-bold text-xl">EcoFuture</span>
+                    </div>
+                    <p class="text-gray-400">Building a sustainable future for generations to come.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-green-accent transition-colors">Home</a></li>
+                        <li><a href="#problems" class="hover:text-green-accent transition-colors">Problems</a></li>
+                        <li><a href="#solutions" class="hover:text-green-accent transition-colors">Solutions</a></li>
+                        <li><a href="#impact" class="hover:text-green-accent transition-colors">Impact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-green-accent transition-colors">Research Papers</a></li>
+                        <li><a href="#" class="hover:text-green-accent transition-colors">Action Guides</a></li>
+                        <li><a href="#" class="hover:text-green-accent transition-colors">Community Forum</a></li>
+                        <li><a href="#" class="hover:text-green-accent transition-colors">Newsletter</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Connect</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-green-accent transition-colors">Twitter</a></li>
+                        <li><a href="#" class="hover:text-green-accent transition-colors">Facebook</a></li>
+                        <li><a href="#" class="hover:text-green-accent transition-colors">Instagram</a></li>
+                        <li><a href="#" class="hover:text-green-accent transition-colors">LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-dark-border mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 EcoFuture. Together for a cleaner planet.</p>
+                <p class="mt-2 text-sm">Built By Team ILM Tech</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    mobileMenu.classList.add('hidden');
+                    hamburger.classList.remove('active');
+                }
+            });
+        });
+        
+        // Create floating particles
+        function createParticles() {
+            const particles = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                particles.appendChild(particle);
+            }
+        }
+        
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+        
+        // Observe all fade-in elements
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // Animated counters
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-counter');
+            
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const increment = target / 100;
+                let current = 0;
+                
+                const updateCounter = () => {
+                    if (current < target) {
+                        current += increment;
+                        if (target >= 1) {
+                            counter.textContent = Math.floor(current);
+                        } else {
+                            counter.textContent = current.toFixed(1);
+                        }
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        if (target >= 1) {
+                            counter.textContent = Math.floor(target);
+                        } else {
+                            counter.textContent = target.toFixed(1);
+                        }
+                    }
+                };
+                
+                // Start animation when element is visible
+                const counterObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCounter();
+                            counterObserver.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.5 });
+                
+                counterObserver.observe(counter);
+            });
+        }
+        
+        // Contact form handling
+        function handleContactForm() {
+            const form = document.getElementById('contactForm');
+            const messageDiv = document.getElementById('formMessage');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form data
+                const formData = new FormData(form);
+                const data = {
+                    firstName: formData.get('firstName'),
+                    lastName: formData.get('lastName'),
+                    email: formData.get('email'),
+                    subject: formData.get('subject'),
+                    message: formData.get('message')
+                };
+                
+                // Show loading state
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Sending...';
+                submitBtn.disabled = true;
+                
+                // Simulate form submission (in real app, this would be an API call)
+                setTimeout(() => {
+                    // Show success message
+                    messageDiv.className = 'mt-4 p-4 rounded-lg bg-green-accent/20 border border-green-accent text-green-accent';
+                    messageDiv.textContent = `Thank you ${data.firstName}! Your message has been sent successfully. We'll get back to you soon.`;
+                    messageDiv.classList.remove('hidden');
+                    
+                    // Reset form
+                    form.reset();
+                    
+                    // Reset button
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                    
+                    // Hide message after 5 seconds
+                    setTimeout(() => {
+                        messageDiv.classList.add('hidden');
+                    }, 5000);
+                }, 1500);
+            });
+        }
+        
+        // Environmental data for different countries
+        const environmentalData = {
+            aqi: {
+                india: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [168, 145, 132, 158, 189, 201, 176, 165, 198, 234, 267, 198],
+                    color: '#ef4444'
+                },
+                china: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [156, 134, 98, 87, 102, 89, 76, 82, 95, 134, 167, 145],
+                    color: '#f97316'
+                },
+                usa: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [45, 38, 42, 56, 67, 78, 89, 85, 72, 58, 49, 43],
+                    color: '#eab308'
+                },
+                germany: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [32, 28, 35, 41, 48, 52, 58, 55, 47, 39, 34, 31],
+                    color: '#22c55e'
+                },
+                japan: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [38, 34, 29, 33, 42, 48, 56, 52, 45, 41, 37, 35],
+                    color: '#06b6d4'
+                },
+                brazil: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [67, 72, 89, 95, 78, 65, 58, 62, 71, 84, 92, 76],
+                    color: '#8b5cf6'
+                }
+            },
+            water: {
+                india: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [78, 82, 85, 89, 92, 95, 88, 84, 87, 91, 86, 79],
+                    color: '#dc2626'
+                },
+                china: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [72, 68, 65, 71, 74, 78, 75, 69, 66, 73, 76, 70],
+                    color: '#ea580c'
+                },
+                usa: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [28, 25, 31, 35, 42, 48, 52, 49, 44, 38, 32, 29],
+                    color: '#ca8a04'
+                },
+                germany: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [18, 15, 21, 24, 28, 32, 35, 31, 27, 23, 19, 16],
+                    color: '#16a34a'
+                },
+                japan: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [22, 19, 25, 29, 33, 37, 41, 38, 34, 30, 26, 23],
+                    color: '#0891b2'
+                },
+                brazil: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    data: [58, 62, 67, 71, 65, 59, 54, 57, 63, 68, 72, 61],
+                    color: '#7c3aed'
+                }
+            }
+        };
+        
+        let aqiChart, waterChart;
+        
+        // Initialize charts
+        function initializeCharts() {
+            const aqiCtx = document.getElementById('aqiChart').getContext('2d');
+            const waterCtx = document.getElementById('waterChart').getContext('2d');
+            
+            // AQI Chart
+            aqiChart = new Chart(aqiCtx, {
+                type: 'line',
+                data: {
+                    labels: environmentalData.aqi.india.labels,
+                    datasets: [{
+                        label: 'AQI Level',
+                        data: environmentalData.aqi.india.data,
+                        borderColor: environmentalData.aqi.india.color,
+                        backgroundColor: environmentalData.aqi.india.color + '20',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: environmentalData.aqi.india.color,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: '#374151'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: '#374151'
+                            },
+                            beginAtZero: true,
+                            max: 300
+                        }
+                    }
+                }
+            });
+            
+            // Water Contamination Chart
+            waterChart = new Chart(waterCtx, {
+                type: 'line',
+                data: {
+                    labels: environmentalData.water.india.labels,
+                    datasets: [{
+                        label: 'Contamination Level',
+                        data: environmentalData.water.india.data,
+                        borderColor: environmentalData.water.india.color,
+                        backgroundColor: environmentalData.water.india.color + '20',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: environmentalData.water.india.color,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: '#374151'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: '#374151'
+                            },
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update AQI chart based on country selection
+        function updateAQIChart(country) {
+            const data = environmentalData.aqi[country];
+            aqiChart.data.datasets[0].data = data.data;
+            aqiChart.data.datasets[0].borderColor = data.color;
+            aqiChart.data.datasets[0].backgroundColor = data.color + '20';
+            aqiChart.data.datasets[0].pointBackgroundColor = data.color;
+            aqiChart.update();
+        }
+        
+        // Update Water chart based on country selection
+        function updateWaterChart(country) {
+            const data = environmentalData.water[country];
+            waterChart.data.datasets[0].data = data.data;
+            waterChart.data.datasets[0].borderColor = data.color;
+            waterChart.data.datasets[0].backgroundColor = data.color + '20';
+            waterChart.data.datasets[0].pointBackgroundColor = data.color;
+            waterChart.update();
+        }
+        
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            animateCounters();
+            handleContactForm();
+            initializeCharts();
+            
+            // Add event listeners for country selectors
+            document.getElementById('aqiCountrySelect').addEventListener('change', (e) => {
+                updateAQIChart(e.target.value);
+            });
+            
+            document.getElementById('waterCountrySelect').addEventListener('change', (e) => {
+                updateWaterChart(e.target.value);
+            });
+        });
+        
+        // Add parallax effect to hero section
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('#home');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+        
+        // Scroll to section function for hero buttons
+        function scrollToSection(sectionId) {
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9861d3ad12a4861a',t:'MTc1OTA0NzY4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
